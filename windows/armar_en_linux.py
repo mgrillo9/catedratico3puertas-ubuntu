@@ -208,7 +208,7 @@ def suite():
     shutil.copytree(CODIGO + "/catedratico/fotos", OUT + "/app/catedratico/fotos")
     for a in sys.argv:
         if a.startswith("--coleccion="):
-            shutil.copytree(a.split("=", 1)[1], OUT + "/app/catedratico/fotos/coleccion", ignore=shutil.ignore_patterns("*.json"))
+            shutil.copytree(a.split("=", 1)[1], OUT + "/app/catedratico/fotos/coleccion", ignore=shutil.ignore_patterns("*.json"), dirs_exist_ok=True)
     for f in ("winstart.py", "probar_runtime.py"):
         shutil.copy(f"{AQUI}/{f}", OUT + "/app/")
     for f in ("plates.onnx", "lama.onnx", "clip-vision.onnx", "textos.npz"):

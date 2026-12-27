@@ -19,7 +19,7 @@ Lo común vive en `catedratico/`:
 | `programas.py` | la lista de programas y el **usuario de Instagram** del enlace «Contacto» (`INSTAGRAM`, sin la @; vacío = no se muestra) |
 | `ventana.py` | la ventana, la barra para cambiar de programa, el cierre y la clase `Pagina` que hereda cada programa |
 | `portada.py`, `fondo.jpg` | la portada con la frase; el fondo y los íconos se dibujan con `arte/generar.py` |
-| `autos.py`, `fotos/` | los autos al azar de la portada (30 fotos incluidas) y «El Auto del Día», que trae otra de la carpeta pública `FOTOS` de `programas.py` (vacía = solo las incluidas) |
+| `autos.py`, `fotos/` | los autos al azar de la portada (30 fotos) y «El Auto del Día», que elige entre esas y las 300 de `fotos/coleccion/`, o trae otra de la carpeta pública `FOTOS` de `programas.py` (vacía = sin internet) |
 | `estilo.css`, `estilo.py`, `letras/` | el diseño «Revista '90» de toda la suite y su letra, Ubuntu Sans (abajo) |
 | `idioma.py`, `textos_en.py` | los idiomas (abajo) |
 | `equipo.py` | el escaneo de la compu y los perfiles de esfuerzo que salen de él |
@@ -79,7 +79,7 @@ sudo apt install ../catedratico-3-puertas_0.9.0_all.deb
 ```
 
 La versión se cambia en `catedratico/__init__.py`. Las de prueba terminan en `~pruebaN` (apt las ordena antes de la definitiva) y pueden
-llevar más fotos para «El Auto del Día», sin publicarlas: `COLECCION=carpeta ./build-deb.sh`, y en Windows `--coleccion=carpeta`.
+sumar más fotos a las de `fotos/coleccion/`: `COLECCION=carpeta ./build-deb.sh`, y en Windows `--coleccion=carpeta`.
 Las fotos se preparan con `herramientas/preparar_fotos.py` (saca patentes, caras, borrosas y datos de la cámara). El paquete lleva la «época» `1:` (`1:0.9.0`) para que apt
 lo reconozca como más nuevo que las versiones privadas, que llegaron a la 1.4.0. **No sacarla nunca.**
 
