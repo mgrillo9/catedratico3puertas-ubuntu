@@ -1,0 +1,179 @@
+/* El estilo de la suite, «Revista '90»: papel y tinta, rojo de tapa y las franjas de calco de los
+   hatch de los ochenta y noventa, con títulos en cursiva gruesa.
+
+   Va encima del tema «Default» de GTK, que la suite fija para verse igual en cualquier Linux y en
+   Windows (ver estilo.py). Solo usa lo que entiende GTK 4.14 (Ubuntu 24.04, Mint 22): colores con
+   @define-color y alpha(); nada de var(), color-mix() ni rgb(from …). */
+
+@define-color papel #f3ede2;
+@define-color papel_claro #fbf8f2;
+@define-color papel_oscuro #ebe3d3;
+@define-color hoja #fffdf9;
+@define-color tinta #1d1b19;
+@define-color rojo #d52b1e;
+@define-color rojo_vivo #e23a2c;
+@define-color naranja #f08a24;
+@define-color amarillo #f6c445;
+@define-color verde #1f8a5c;
+@define-color azul #2f6fd6;
+@define-color naranja_oscuro #c4580f;
+
+/* --- base ---------------------------------------------------------------------------------- */
+window, window.background, tooltip, popover { font-family: "Ubuntu Sans", "Segoe UI", "Cantarell", sans-serif; }
+window, window.background { background-color: @papel; color: @tinta; }
+.dim-label { color: alpha(@tinta, 0.62); opacity: 1; }
+.chico { font-size: 0.85em; }
+.heading, .vacio-titulo, .titulo-columna { font-weight: 800; font-style: italic; }
+.vacio-titulo { font-size: 1.6em; }
+selection { background-color: alpha(@rojo, 0.25); color: @tinta; }
+*:focus-visible { outline-color: alpha(@rojo, 0.7); }
+link, button.link > label { color: @rojo; }
+tooltip, tooltip.background { background-color: @tinta; color: @papel; border-radius: 3px; box-shadow: none; }
+tooltip > box, tooltip label { color: @papel; }
+
+/* --- barra de título: las franjas de calco --------------------------------------------------- */
+headerbar, headerbar:backdrop { background: @papel_claro; color: @tinta; border: none; min-height: 50px;
+    box-shadow: inset 0 -3px @rojo, inset 0 -6px @papel_claro, inset 0 -9px @naranja,
+                inset 0 -12px @papel_claro, inset 0 -15px @amarillo; }
+headerbar .title { font-weight: 800; font-style: italic; font-size: 1.2em; letter-spacing: -0.3px; }
+headerbar .subtitle { color: alpha(@tinta, 0.6); }
+windowcontrols button, windowcontrols button:hover { color: @tinta; }
+
+/* --- la barra para cambiar de programa ------------------------------------------------------ */
+.barra-suite { background: @tinta; border: none; padding: 6px 12px; }
+.barra-suite > button, .barra-suite > menubutton > button, .barra-suite > dropdown > button { color: @papel; }
+.barra-suite > button.flat:hover { background: alpha(white, 0.08); }
+.barra-suite > menubutton > button, .barra-suite > dropdown > button {
+    background: transparent; border-color: alpha(@papel, 0.35); box-shadow: none; }
+.barra-suite > menubutton > button:hover, .barra-suite > dropdown > button:hover { background: alpha(white, 0.08); }
+.barra-suite .programa { border-radius: 3px; padding: 4px 16px 4px 8px; color: alpha(@papel, 0.78); font-weight: bold; }
+.barra-suite .programa:hover { background: alpha(white, 0.08); color: white; }
+.barra-suite .programa:checked, .barra-suite .programa:checked:hover {
+    background: @rojo; color: white; font-style: italic; font-weight: 800; }
+
+/* --- botones, campos y menús --------------------------------------------------------------- */
+button, dropdown > button, menubutton > button, spinbutton > button {
+    background: @papel_claro; color: @tinta; border-radius: 3px; border: 2px solid @tinta; box-shadow: 2px 2px 0 @tinta; }
+button:hover { background: white; }
+button:active, button:checked { background: @papel_oscuro; box-shadow: none; }
+button.flat, button.flat:checked, windowcontrols button, button.link, popover button.model {
+    background: transparent; border-color: transparent; box-shadow: none; }
+button.flat:hover, windowcontrols button:hover { background: alpha(@tinta, 0.07); }
+button.suggested-action { background: @rojo; color: white; font-weight: 800; font-style: italic; }
+button.suggested-action:hover { background: @rojo_vivo; }
+button.destructive-action { background: @tinta; color: @amarillo; font-weight: 800; font-style: italic; box-shadow: 2px 2px 0 @rojo; }
+button.destructive-action:hover { background: #34312d; }
+button:disabled, button.suggested-action:disabled, button.destructive-action:disabled {
+    background: @papel_oscuro; color: alpha(@tinta, 0.4); border-color: alpha(@tinta, 0.3); box-shadow: none; }
+linkbutton, button.link { color: @rojo; }
+
+entry, spinbutton { background: @hoja; border: 2px solid @tinta; border-radius: 3px; color: @tinta; box-shadow: none; }
+entry:focus-within, spinbutton:focus-within { border-color: @rojo; outline: none; box-shadow: none; }
+entry > text > placeholder { color: alpha(@tinta, 0.45); }
+
+popover > contents, popover.menu > contents { background: @papel_claro; color: @tinta; border-radius: 4px;
+    border: 2px solid @tinta; box-shadow: 4px 4px 0 @tinta; }
+popover > arrow { background: @papel_claro; border: 2px solid @tinta; }
+popover row:hover, popover modelbutton:hover, popover listview > row:selected { background: alpha(@rojo, 0.12); color: @tinta; }
+popover listview > row:selected:hover { background: alpha(@rojo, 0.18); }
+popover listview > row:selected { box-shadow: none; }
+popover listview > row:selected label { color: @tinta; }
+
+/* Los avisos («¿Cerrar igual?», «No se pudo abrir…»). */
+window.dialog.message, window.dialog.message .dialog-vbox, window.dialog.message .dialog-action-box {
+    background-color: @papel; color: @tinta; }
+window.dialog.message .dialog-vbox { box-shadow: inset 0 5px @rojo; }
+window.dialog.message label.title { font-weight: 800; font-style: italic; font-size: 1.2em; }
+window.dialog.message .dialog-action-area > button { border-radius: 0; box-shadow: none; border-width: 2px 1px 0 1px; }
+window.dialog.message .dialog-action-area > button.default { background: @rojo; color: white; font-weight: 800; font-style: italic; }
+
+/* --- listas y casillas ---------------------------------------------------------------------- */
+list, listview, gridview, columnview, .view, textview > text, scrolledwindow > viewport { background-color: transparent; color: @tinta; }
+list > row { border-radius: 0; border-bottom: 1px solid alpha(@tinta, 0.12); }
+list > row:hover { background: alpha(@tinta, 0.05); }
+list > row:selected, listview > row:selected { background: @tinta; color: @papel; box-shadow: inset 5px 0 @rojo; }
+list > row:selected label, listview > row:selected label { color: @papel; }
+list > row:selected .dim-label, listview > row:selected .dim-label { color: alpha(@papel, 0.72); }
+paned > separator { background: @tinta; min-width: 2px; min-height: 2px; }
+separator { background: alpha(@tinta, 0.18); }
+
+stackswitcher > button { border-radius: 0; box-shadow: none; margin-left: -2px; }
+stackswitcher > button:first-child { margin-left: 0; }
+stackswitcher > button:checked { background: @tinta; color: @papel; font-weight: 800; font-style: italic; }
+
+scale trough { background: alpha(@tinta, 0.18); min-height: 6px; border-radius: 3px; }
+scale highlight { background: @rojo; border-radius: 3px; }
+scale slider { background: @papel_claro; border: 2px solid @tinta; box-shadow: 2px 2px 0 @tinta; }
+checkbutton check { background: @hoja; border: 2px solid @tinta; border-radius: 3px; box-shadow: none; }
+checkbutton check:checked { background-color: @rojo; border-color: @tinta; color: white; }
+checkbutton radio { background: @hoja; border: 2px solid @tinta; box-shadow: none; }
+checkbutton radio:checked { background-color: @rojo; border-color: @tinta; color: white; }
+switch { background: alpha(@tinta, 0.2); border: 2px solid @tinta; }
+switch:checked { background: @rojo; }
+switch > slider { background: @papel_claro; box-shadow: none; }
+progressbar > trough { background: alpha(@tinta, 0.15); border-radius: 0; }
+progressbar > trough > progress { background: @rojo; border-radius: 0; }
+spinner { color: @rojo; }
+.barra-suite spinner { color: @amarillo; }
+
+/* --- portada: tapa de revista ------------------------------------------------------------ */
+.pag-portada { background: @papel; color: @tinta; }
+.pag-portada .titulo { font-size: 3.0em; font-weight: 800; font-style: italic; letter-spacing: -1px;
+    text-shadow: 3px 3px 0 @amarillo; }
+.pag-portada .bajada { font-weight: bold; }
+.pag-portada .puerta { border-radius: 90px 90px 6px 6px; padding: 26px 14px 18px 14px; min-width: 214px;
+    border: 3px solid @tinta; background: @papel_claro; color: @tinta; box-shadow: 6px 6px 0 @tinta;
+    transition: 120ms ease; }
+.pag-portada .puerta:hover, .pag-portada .puerta:focus-visible { background: white; box-shadow: 9px 9px 0 @rojo; }
+.pag-portada .puerta:active { background: @papel_oscuro; box-shadow: 3px 3px 0 @rojo; }
+.pag-portada .numero { color: white; background: @rojo; border-radius: 99px; min-width: 34px; min-height: 34px;
+    font-size: 1.15em; font-weight: 800; font-style: italic; margin: 0 72px; }
+.pag-portada .nombre { font-size: 1.35em; font-weight: 800; font-style: italic; }
+.pag-portada .que-hace { font-size: 0.88em; color: alpha(@tinta, 0.75); }
+.pag-portada .picaporte { min-width: 11px; min-height: 11px; border-radius: 6px; background: @tinta; }
+.pag-portada .frase { font-style: italic; background: alpha(@papel_claro, 0.94); border: 2px solid @tinta;
+    padding: 12px 20px; border-radius: 3px; }
+.pag-portada .contacto, .pag-portada .contacto:visited { padding: 2px 10px; font-weight: bold; color: @rojo; }
+.pag-portada .contacto > label { color: @rojo; }
+.pag-portada .dia, .auto-del-dia .principal { background: @rojo; color: white; font-size: 1.15em; font-weight: 800;
+    font-style: italic; padding: 8px 26px; border: 3px solid @tinta; box-shadow: 4px 4px 0 @tinta; }
+.pag-portada .dia:hover, .auto-del-dia .principal:hover { background: @rojo_vivo; box-shadow: 6px 6px 0 @tinta; }
+.pag-portada .dia:active, .auto-del-dia .principal:active { box-shadow: 1px 1px 0 @tinta; }
+.lamina { background: white; padding: 9px 9px 26px 9px; border: 1px solid alpha(@tinta, 0.25);
+    box-shadow: 5px 6px 0 alpha(@tinta, 0.22); }
+.pegada.a { transform: rotate(-5deg); }
+.pegada.b { transform: rotate(4deg); }
+.pegada.c { transform: rotate(5deg); }
+.pag-portada .version { font-size: 0.8em; color: alpha(@tinta, 0.5); }
+
+/* --- Chau Patente -------------------------------------------------------------------------- */
+.pag-chaupatente paned > scrolledwindow { background: @papel_oscuro; }
+.pag-chaupatente paned > box > box:last-child { background: @papel_claro; }
+
+/* --- Filtrando La Voiture -------------------------------------------------------------------- */
+.pag-filtrandolavoiture .celda { padding: 6px; border-radius: 0; }
+.pag-filtrandolavoiture .celda:hover { background: alpha(@tinta, 0.07); }
+.pag-filtrandolavoiture .celda.a-mano { box-shadow: inset 0 0 0 2px @naranja; }
+.pag-filtrandolavoiture gridview > child { border-radius: 0; }
+.pag-filtrandolavoiture gridview > child:selected { background: none; color: inherit; }
+.pag-filtrandolavoiture gridview > child:selected .celda { background: alpha(@rojo, 0.10); box-shadow: inset 0 0 0 3px @rojo; }
+.pag-filtrandolavoiture .cabecera { border-radius: 0; border: 2px solid @tinta; padding: 8px 12px; }
+.pag-filtrandolavoiture .cabecera-autos { background: #d9ecdf; }
+.pag-filtrandolavoiture .cabecera-papelera { background: #f6d9d3; }
+.pag-filtrandolavoiture .titulo-columna { font-size: 1.15em; }
+.pag-filtrandolavoiture .tag-auto { color: @verde; font-weight: bold; }
+.pag-filtrandolavoiture .tag-mano { color: @naranja_oscuro; font-weight: bold; }
+
+/* --- Late, Nola ------------------------------------------------------------------------------- */
+.pag-latenola .grupo { margin-top: 10px; padding-top: 6px; border-top: 2px solid @tinta; }
+.pag-latenola .grupo .nombre { font-weight: bold; }
+.pag-latenola .copia { margin-left: 26px; }
+.pag-latenola .estado { font-size: 0.9em; font-weight: bold; font-style: italic; border-radius: 2px; padding: 1px 8px; color: white; }
+.pag-latenola .iguales { background: @verde; }
+.pag-latenola .distintas { background: @naranja_oscuro; }
+.pag-latenola .mezcla { background: @azul; }
+.pag-latenola .pendiente { opacity: 0.6; }
+.pag-latenola .version { font-weight: bold; color: @azul; }
+.pag-latenola .conserva { font-weight: bold; color: @verde; }
+.pag-latenola .papelera { font-weight: bold; color: @rojo; }
+.pag-latenola .copia.marcada .nombre { text-decoration: line-through; opacity: 0.75; }

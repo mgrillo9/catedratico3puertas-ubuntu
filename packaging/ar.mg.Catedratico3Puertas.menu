@@ -1,0 +1,14 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+ "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
+<!-- Submenú de la suite. Se instala en applications-merged (estándar) y en
+     xfce-applications-merged (el que lee el menú de XFCE). -->
+<Menu>
+  <Name>Applications</Name>
+  <Menu>
+    <Name>Catedrático 3 Puertas</Name>
+    <Directory>ar.mg.Catedratico3Puertas.directory</Directory>
+    <Include>
+      <Category>X-Catedratico3Puertas</Category>
+    </Include>
+  </Menu>
+</Menu>

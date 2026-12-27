@@ -1,0 +1,35 @@
+Catedrático 3 Puertas (portable, Windows 10/11 de 64 bits)          English below
+=================================================================================
+
+Abrí  Catedratico3Puertas.exe  y elegí una puerta, o entrá directo a un programa:
+  ChauPatente.exe          borra las patentes de las fotos (JPEG, PNG, WebP y HEIC)
+  FiltrandoLaVoiture.exe   separa las fotos de autos de las demás
+  LateNola.exe             encuentra archivos repetidos
+Desde cualquiera se pasa a los otros con los botones de arriba. El idioma se elige a la derecha.
+
+No se instala nada: la carpeta se puede copiar a un pendrive o a otra compu. Hay que copiarla
+ENTERA y sin sacar los .exe de su lugar. Conviene una ruta corta, como C:\Catedratico.
+Los ajustes y el registro de errores quedan en  datos\ . Si algo no abre: datos\registro.txt
+
+Modo automático por terminal: consola.cmd        Revisar que todo funcione: probar.cmd
+
+La primera vez, Windows puede mostrar «Windows protegió su PC» (los .exe no están firmados).
+Tocá «Más información» y «Ejecutar de todas formas».
+
+
+ENGLISH
+
+Open  Catedratico3Puertas.exe  and pick a door, or go straight to an app:
+  ChauPatente.exe          erases license plates from photos (JPEG, PNG, WebP and HEIC)
+  FiltrandoLaVoiture.exe   sorts car photos from the rest
+  LateNola.exe             finds duplicate files
+You can switch between them with the buttons at the top. The language selector is on the right.
+
+Nothing gets installed: copy the folder to a USB drive or another computer. Copy ALL of it and
+keep the .exe files in place. A short path such as C:\Catedratico works best.
+Settings and the error log are kept in  datos\ . If something won't open: datos\registro.txt
+
+Automatic mode from a terminal: consola.cmd      Check that everything works: probar.cmd
+
+The first time, Windows may say "Windows protected your PC" (the .exe files aren't signed).
+Click "More info" and then "Run anyway".

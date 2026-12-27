@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Chau Patente
+GenericName=Hide license plates in photos
+GenericName[es]=Ocultar patentes en fotos
+Comment=Erase license plates by filling them in with the background, and edit your photos
+Comment[es]=Borra las patentes de los autos rellenando con el fondo, y edita tus fotos
+Exec=chau-patente %F
+Icon=ar.mg.ChauPatente
+Terminal=false
+StartupNotify=true
+StartupWMClass=ar.mg.ChauPatente
+Categories=X-Catedratico3Puertas;
+MimeType=image/jpeg;image/png;image/webp;image/heic;image/heif;
+Keywords=plate;license;blur;privacy;crop;filters;
+Keywords[es]=patente;matricula;blur;privacidad;recortar;filtros;

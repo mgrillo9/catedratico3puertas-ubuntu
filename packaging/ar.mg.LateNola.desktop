@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Late, Nola
+GenericName=Files with the same name
+GenericName[es]=Archivos con el mismo nombre
+Comment=Show duplicate files in a folder (from backups, for example) and send the extra copies to the trash
+Comment[es]=Muestra los archivos repetidos de una carpeta (por ejemplo, de copias de seguridad) y manda a la papelera las copias de más
+Exec=late-nola %f
+Icon=ar.mg.LateNola
+Terminal=false
+StartupNotify=true
+StartupWMClass=ar.mg.LateNola
+Categories=X-Catedratico3Puertas;
+Keywords=duplicates;copies;backup;files;
+Keywords[es]=duplicados;repetidos;copias;backup;respaldo;archivos;

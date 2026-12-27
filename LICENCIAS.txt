@@ -1,0 +1,46 @@
+Catedrático 3 Puertas: Chau Patente, Filtrando La Voiture y Late, Nola.
+El dibujo del fondo y los íconos son propios.
+
+Modelos de IA incluidos / Bundled AI models:
+
+- plates.onnx: yolo-v9-s-608-license-plates (open-image-models).
+  Copyright (c) 2024 ankandrew. Licencia MIT / MIT License (texto abajo / text below).
+
+- lama.onnx: LaMa, "Resolution-robust Large Mask Inpainting with Fourier Convolutions"
+  (Suvorov et al.), conversión ONNX de Carve/LaMa-ONNX. Licencia Apache-2.0:
+  https://www.apache.org/licenses/LICENSE-2.0
+  (en Debian y Ubuntu / on Debian and Ubuntu: /usr/share/common-licenses/Apache-2.0)
+
+- clip-vision.onnx: CLIP ViT-B/32 (Radford et al., "Learning Transferable Visual Models From
+  Natural Language Supervision"). Copyright (c) 2021 OpenAI. Licencia MIT / MIT License.
+  Codificador de imagen cuantizado a int8, de la conversión Xenova/clip-vit-base-patch32.
+
+Letra incluida / Bundled font:
+
+- Ubuntu Sans 1.006 (catedratico/letras), sin modificar / unmodified.
+  Copyright 2011, 2022, 2023 Canonical Ltd. Ubuntu Font Licence 1.0: el texto está en
+  catedratico/letras/LICENCIA.txt / the full text is in catedratico/letras/LICENCIA.txt.
+
+La versión de Windows incluye además Python, GTK, OpenCV, onnxruntime, libheif y otras librerías
+de MSYS2, cada una con su licencia (algunas, GPL): están en runtime\share\licenses, y su código
+fuente en https://packages.msys2.org
+The Windows version also bundles Python, GTK, OpenCV, onnxruntime, libheif and other libraries from
+MSYS2, each under its own license (some of them GPL): see runtime\share\licenses; their source code
+is available at https://packages.msys2.org
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+and associated documentation files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

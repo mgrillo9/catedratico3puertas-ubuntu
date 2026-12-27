@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Catedrático 3 Puertas
+GenericName=Suite for car spotters
+GenericName[es]=Suite para amantes de los autos
+Comment=Three apps for your car photos: Chau Patente, Filtrando La Voiture and Late, Nola
+Comment[es]=Tres programas para tus fotos de autos: Chau Patente, Filtrando La Voiture y Late, Nola
+Exec=catedratico-3-puertas
+Icon=ar.mg.Catedratico3Puertas
+Terminal=false
+StartupNotify=true
+StartupWMClass=ar.mg.Catedratico3Puertas
+Categories=X-Catedratico3Puertas;
+Keywords=suite;cars;photos;plates;duplicates;spotting;
+Keywords[es]=suite;patentes;autos;fotos;repetidos;copias;catedratico;spotting;

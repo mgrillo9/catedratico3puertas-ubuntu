@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Filtrando La Voiture
+GenericName=Sort car photos
+GenericName[es]=Separar fotos de autos
+Comment=Sort car photos from the rest with AI: move the cars and send the others to the trash
+Comment[es]=Separa con IA las fotos de autos del resto: mueve unas y manda las otras a la papelera
+Exec=filtrando-la-voiture %f
+Icon=ar.mg.FiltrandoLaVoiture
+Terminal=false
+StartupNotify=true
+StartupWMClass=ar.mg.FiltrandoLaVoiture
+Categories=X-Catedratico3Puertas;
+Keywords=cars;photos;sort;filter;trash;AI;
+Keywords[es]=autos;fotos;ordenar;filtrar;separar;papelera;IA;

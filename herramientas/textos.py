@@ -1,0 +1,117 @@
+"""Descripciones que usa la IA para decidir. CLIP compara cada foto con todas estas
+frases (en inglés, el idioma en que se entrenó) y la probabilidad de "auto" es la suma
+de las frases de AUTOS. Las de RESTO no son una lista de todo lo que existe: alcanza con
+cubrir lo que suele haber en una carpeta de fotos para que el resto "tenga adónde ir".
+
+Si cambiás algo, regenerá modelos/textos.npz con herramientas/generar_textos.py."""
+
+AUTOS = [
+    # Exterior
+    "a photo of a car",
+    "a photo of a parked car",
+    "a photo of a used car for sale",
+    "a photo of a car at a car dealership",
+    "a photo of the front of a car",
+    "a photo of the back of a car",
+    "a side view photo of a car",
+    "a photo of a sports car",
+    "a photo of a classic car",
+    "a photo of an suv",
+    "a photo of a pickup truck",
+    "a photo of a minivan",
+    "a photo of a hatchback",
+    "a photo of a sedan",
+    "a photo of a race car",
+    "a photo of a taxi",
+    "a photo of a car on a road",
+    "an old photo of a car",
+    # Detalles que se sacan al vender o revisar un auto
+    "a photo of a car interior",
+    "a photo of a car dashboard",
+    "a photo of a steering wheel",
+    "a photo of car seats",
+    "a photo of the back seats of a car",
+    "a photo of a car instrument cluster",
+    "a photo of a car gear shift",
+    "a photo of a car engine bay",
+    "a photo of a car engine",
+    "a photo of a car wheel and tire",
+    "a photo of a car alloy rim",
+    "a photo of a car headlight",
+    "a photo of a car taillight",
+    "a photo of an open car trunk",
+    "a photo of a car door",
+    "a photo of a dent on a car",
+    "a photo of a car license plate",
+]
+
+RESTO = [
+    # Personas
+    "a photo of a person",
+    "a portrait of a person",
+    "a selfie",
+    "a photo of a group of people",
+    "a photo of a child",
+    "a photo of a baby",
+    "a photo of a wedding",
+    "a photo of a party",
+    # Animales
+    "a photo of a dog",
+    "a photo of a cat",
+    "a photo of a bird",
+    "a photo of a horse",
+    "a photo of an animal",
+    # Comida
+    "a photo of food",
+    "a photo of a meal on a plate",
+    "a photo of a drink",
+    # Naturaleza y paisajes
+    "a landscape photo",
+    "a photo of a beach",
+    "a photo of mountains",
+    "a photo of a forest",
+    "a photo of the sky and clouds",
+    "a photo of a sunset",
+    "a photo of flowers",
+    "a photo of a plant",
+    "a photo of a garden",
+    # Lugares
+    "a photo of a building",
+    "a photo of a house",
+    "a photo of a church",
+    "a photo of a city skyline",
+    "a photo of a street",
+    "a photo of a living room",
+    "a photo of a kitchen",
+    "a photo of a bedroom",
+    "a photo of an office",
+    "a photo of a shop",
+    "a photo of a monument",
+    # Otros vehículos (no son autos)
+    "a photo of a motorcycle",
+    "a photo of a scooter",
+    "a photo of a bicycle",
+    "a photo of a bus",
+    "a photo of a lorry",
+    "a photo of a tractor",
+    "a photo of a train",
+    "a photo of a tram",
+    "a photo of an airplane",
+    "a photo of a boat",
+    # Pantallas y papeles
+    "a screenshot of a computer screen",
+    "a screenshot of a phone",
+    "a photo of a document",
+    "a photo of a receipt",
+    "a photo of text",
+    "a meme",
+    "a drawing",
+    # Cosas
+    "a photo of a phone",
+    "a photo of a computer",
+    "a photo of shoes",
+    "a photo of clothes",
+    "a photo of furniture",
+    "a photo of a toy",
+    "a photo of sports",
+]
