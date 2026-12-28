@@ -14,8 +14,8 @@ Los modelos de IA (`modelos/*.onnx`) están en [Git LFS](https://git-lfs.com): h
 
 ```sh
 sudo apt install git-lfs && git lfs install
-git clone https://github.com/mgrillo9/Catedratico3puertas-linux.git
-cd Catedratico3puertas-linux
+git clone https://github.com/mgrillo9/catedratico3puertas-ubuntu.git
+cd catedratico3puertas-ubuntu
 ./build-deb.sh                                   # deja el .deb en la carpeta de arriba
 sudo apt install ../catedratico-3-puertas_*_all.deb
 ```
