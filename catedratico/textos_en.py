@@ -85,8 +85,32 @@ EN = {
         "Drag to crop · drag inside the crop to move it · right-click removes it.",
     "Mové los controles o elegí un filtro. «Usar en todas» copia luz y proporción.":
         "Move the sliders or pick a filter. “Apply to all” copies light and aspect ratio.",
-    "Tamaño, formato y destino se aplican a todo lo que guardes.":
-        "Size, format and destination apply to everything you save.",
+    "El tamaño y el formato se aplican a todo lo que guardes.": "Size and format apply to everything you save.",
+    "Al guardar": "When saving",
+    "Guardar copias": "Save copies",
+    "Sobrescribir originales": "Overwrite originals",
+    "Elegir entre hacer copias o sobrescribir, y en qué carpeta": "Choose between copies or overwriting, and which folder",
+    "Hacer copias en una carpeta nueva": "Make copies in a new folder",
+    "Sobrescribir las fotos originales": "Overwrite the original photos",
+    "Elegir otra carpeta…": "Choose another folder…",
+    "Volver a la carpeta de siempre": "Go back to the usual folder",
+    "Los originales van a la papelera, por si te arrepentís. Los HEIC no se pueden sobrescribir: se guardan como copia.":
+        "The originals go to the trash, in case you change your mind. HEIC files can't be overwritten: they're saved as "
+        "copies.",
+    "Al sobrescribir, cada foto conserva su formato.": "When overwriting, each photo keeps its format.",
+    "¿Sobrescribir {fotos}?": "Overwrite {fotos}?",
+    "foto original": "original photo",
+    "fotos originales": "original photos",
+    "Las fotos con cambios reemplazan a las originales, que van a la papelera.":
+        "Photos with changes replace the originals, which go to the trash.",
+    "Se guardan sin los datos de cámara (fecha, modelo). Para conservarlos, activalo en la pestaña «Formato».":
+        "They're saved without camera data (date, model). To keep it, turn it on in the “Format” tab.",
+    "Sobrescribir": "Overwrite",
+    "✓ original reemplazado": "✓ original replaced",
+    "Original reemplazado. El anterior está en la papelera.": "Original replaced. The previous one is in the trash.",
+    "Esta foto no tiene cambios: el original queda como está.": "This photo has no changes: the original stays as it is.",
+    "Sin cambios, quedaron como estaban: {n}.": "No changes, left as they were: {n}.",
+    "reemplazar las fotos originales, que van a la papelera": "replace the original photos, which go to the trash",
     "Procesando {fotos} de «{carpeta}» en modo {modo}": "Processing {fotos} from “{carpeta}” in {modo} mode",
     " (se saltearon {n} ya tapadas)": " (skipped {n} already done)",
     ". Podés minimizar la ventana o pasar a otro programa: te aviso al terminar.":
@@ -106,7 +130,6 @@ EN = {
     "patentes": "plates",
     "Recorte": "Crop",
     "Luz": "Light",
-    "Exportar": "Export",
     "Abrí fotos para revisarlas, o elegí «Procesar carpeta…» para dejarla trabajando sola.":
         "Open photos to review them, or choose “Process folder…” to let it work on its own.",
     "Abrir fotos…": "Open photos…",
@@ -192,7 +215,6 @@ EN = {
     "Formato": "Format",
     "Calidad": "Quality",
     "Conservar datos de cámara (nunca la ubicación GPS)": "Keep camera data (never the GPS location)",
-    "Destino": "Destination",
     "Junto a cada foto": "Next to each photo",
     "Al analizar fotos nuevas": "When analyzing new photos",
     "Recomendado solo si sacás fotos con postes o edificios de fondo; si no encuentra verticales claras, no toca la "

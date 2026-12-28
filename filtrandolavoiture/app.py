@@ -354,7 +354,8 @@ class Vista(ventana.Pagina):
         content.append(Gtk.Label(label=_("Elegir carpeta…")))
         open_btn.set_child(content)
         open_btn.connect("clicked", self.on_pick_folder)
-        header.pack_start(open_btn)
+        self.acciones = Gtk.Box(css_classes=["acciones"])
+        self.acciones.append(open_btn)
 
         title_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         title_box.append(Gtk.Label(label=self.nombre, css_classes=["title"]))

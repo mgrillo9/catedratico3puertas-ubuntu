@@ -28,7 +28,7 @@ HINTS = {
     "plates": N_("Arrastrá para tapar un área · click derecho sobre un área para quitarla."),
     "crop": N_("Arrastrá para recortar · arrastrá dentro del recorte para moverlo · click derecho lo quita."),
     "light": N_("Mové los controles o elegí un filtro. «Usar en todas» copia luz y proporción."),
-    "export": N_("Tamaño, formato y destino se aplican a todo lo que guardes."),
+    "export": N_("El tamaño y el formato se aplican a todo lo que guardes."),
 }
 
 
@@ -70,7 +70,9 @@ class Vista(ventana.Pagina):
         self.drag = None
         self.syncing = self.refresh_pending = False
         self.pending = self.batch_total = self.batch_done = self.batch_saved = 0
+        self.batch_untouched = 0
         self.batch_started = 0.0
+        self.overwrite_ok = False      # ya aceptó sobrescribir de a una, en esta sesión
         self.inhibitor = sistema.SleepInhibitor(self.app, win, self.nombre)
 
         self.construir()
@@ -120,18 +122,13 @@ class Vista(ventana.Pagina):
         folder_btn = Gtk.Button(label=_("Procesar carpeta…"),
                                 tooltip_text=_("Tapa y guarda todas las fotos de una carpeta y sus subcarpetas, en segundo plano"))
         folder_btn.connect("clicked", self.on_folder)
-        header.pack_start(open_btn)
-        header.pack_start(folder_btn)
+        self.acciones = Gtk.Box(spacing=8, css_classes=["acciones"])
+        self.acciones.append(open_btn)
+        self.acciones.append(folder_btn)
 
-        save_all = Gtk.Button(label=_("Guardar todas"), css_classes=["suggested-action"])
-        save_all.connect("clicked", self.on_save_all)
-        save_one = Gtk.Button(label=_("Guardar esta"), tooltip_text="Ctrl+S")
-        save_one.connect("clicked", self.on_save_one)
         self.profile_dd = dropdown({k: k for k in tj.PROFILES}, self.cfg.profile)
         self.profile_dd.set_tooltip_text(_("Rendimiento del trabajo en segundo plano"))
         self.profile_dd.connect("notify::selected", self.on_profile)
-        header.pack_end(save_all)
-        header.pack_end(save_one)
         header.pack_end(self.profile_dd)
         header.pack_end(Gtk.Label(label=_("Rendimiento"), css_classes=["dim-label"]))
 
@@ -139,8 +136,15 @@ class Vista(ventana.Pagina):
         self.stack.add_titled(self._panel_plates(), "plates", _("Patentes"))
         self.stack.add_titled(self._panel_crop(), "crop", _("Recorte"))
         self.stack.add_titled(self._panel_light(), "light", _("Luz"))
-        self.stack.add_titled(self._panel_export(), "export", _("Exportar"))
+        self.stack.add_titled(self._panel_export(), "export", _("Formato"))
         self.stack.set_visible_child_name(pestana)
+        self.acciones.append(self._save_menu())
+        save_one = Gtk.Button(label=_("Guardar esta"), tooltip_text="Ctrl+S")
+        save_one.connect("clicked", self.on_save_one)
+        save_all = Gtk.Button(label=_("Guardar todas"), css_classes=["suggested-action"])
+        save_all.connect("clicked", self.on_save_all)
+        self.acciones.append(save_one)
+        self.acciones.append(save_all)
         self.stack.connect("notify::visible-child-name", lambda *_: (self.refresh(), self.update_hint()))
         header.set_title_widget(Gtk.Label(label=self.nombre, css_classes=["title"], ellipsize=Pango.EllipsizeMode.END))
 
@@ -312,6 +316,8 @@ class Vista(ventana.Pagina):
         self.fmt_dd = dropdown({k: k for k in ed.FORMATS}, ex.fmt)
         self.fmt_dd.connect("notify::selected", self.on_export_changed)
         box.append(self.fmt_dd)
+        self.fmt_note = self._note(_("Al sobrescribir, cada foto conserva su formato."))
+        box.append(self.fmt_note)
         box.append(Gtk.Label(label=_("Calidad"), xalign=0))
         self.quality = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 60, 100, 1)
         self.quality.set_value(ex.quality)
@@ -324,33 +330,56 @@ class Vista(ventana.Pagina):
                                              ex.keep_exif, self.on_export_changed)
         box.append(row)
 
-        box.append(self._title(_("Destino")))
-        self.dest_label = Gtk.Label(xalign=0, wrap=True, css_classes=["dim-label"])
-        box.append(self.dest_label)
-        row = Gtk.Box(spacing=6, homogeneous=True)
-        pick = Gtk.Button(label=_("Elegir carpeta…"))
-        pick.connect("clicked", self.on_pick_dest)
-        beside = Gtk.Button(label=_("Junto a cada foto"))
-        beside.connect("clicked", self.on_dest_beside)
-        row.append(pick)
-        row.append(beside)
-        box.append(row)
-
         box.append(self._title(_("Al analizar fotos nuevas")))
         row, self.auto_tilt_sw = self._switch_row(_("Enderezar automáticamente"), ex.auto_straighten,
                                                   self.on_export_changed)
         box.append(row)
         box.append(self._note(_("Recomendado solo si sacás fotos con postes o edificios de fondo; "
                               "si no encuentra verticales claras, no toca la foto.")))
+        return box
+
+    def _save_menu(self):
+        """El botón que dice cómo se guarda. Adentro, la elección entre copiar o sobrescribir y la carpeta."""
+        over = self.cfg.export.overwrite
+        self.copy_radio = Gtk.CheckButton(label=_("Hacer copias en una carpeta nueva"), active=not over)
+        self.over_radio = Gtk.CheckButton(label=_("Sobrescribir las fotos originales"), active=over,
+                                          group=self.copy_radio)
+        self.dest_label = Gtk.Label(xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, max_width_chars=40,
+                                    css_classes=["dim-label"])
+        pick = Gtk.Button(label=_("Elegir otra carpeta…"))
+        pick.connect("clicked", self.on_pick_dest)
+        self.beside_btn = Gtk.Button(label=_("Junto a cada foto"), tooltip_text=_("Volver a la carpeta de siempre"))
+        self.beside_btn.connect("clicked", self.on_dest_beside)
+        row = Gtk.Box(spacing=8)
+        row.append(pick)
+        row.append(self.beside_btn)
+        self.copy_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=28, margin_bottom=8)
+        self.copy_box.append(self.dest_label)
+        self.copy_box.append(row)
+        over_note = Gtk.Label(label=_("Los originales van a la papelera, por si te arrepentís. Los HEIC no se "
+                                      "pueden sobrescribir: se guardan como copia."),
+                              xalign=0, wrap=True, max_width_chars=40, margin_start=28, css_classes=["dim-label"])
+        self.over_radio.connect("toggled", self.on_overwrite)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_start=10, margin_end=10,
+                      margin_top=10, margin_bottom=10)
+        box.append(Gtk.Label(label=_("Al guardar"), xalign=0, css_classes=["heading"]))
+        for w in (self.copy_radio, self.copy_box, self.over_radio, over_note):
+            box.append(w)
+        self.save_menu = Gtk.MenuButton(popover=Gtk.Popover(child=box),
+                                        tooltip_text=_("Elegir entre hacer copias o sobrescribir, y en qué carpeta"))
         self._update_dest_label()
         self._update_export_sensitivity()
-        return box
+        return self.save_menu
 
     def _update_export_sensitivity(self):
         ex = self.cfg.export
+        self.copy_box.set_sensitive(not ex.overwrite)
+        self.save_menu.set_label(_("Sobrescribir originales") if ex.overwrite else _("Guardar copias"))
+        self.fmt_dd.set_sensitive(not ex.overwrite)
+        self.fmt_note.set_visible(ex.overwrite)
         self.custom_spin.set_sensitive(ex.size == "Personalizado")
-        self.quality.set_sensitive(ex.fmt != "PNG")
-        self.exif_sw.set_sensitive(ex.fmt != "PNG")
+        self.quality.set_sensitive(ex.overwrite or ex.fmt != "PNG")
+        self.exif_sw.set_sensitive(ex.overwrite or ex.fmt != "PNG")
 
     # --- lista de fotos ------------------------------------------------------------
     def add_photos(self, paths, auto_save=False, root=None):
@@ -388,7 +417,7 @@ class Vista(ventana.Pagina):
 
     def update_row(self, ph):
         row = self.rows[ph]
-        if ph.thumb and row.pic.get_paintable() is None:
+        if ph.thumb and row.pic.get_paintable() is not ph.thumb:
             row.pic.set_paintable(ph.thumb)
         if ph.error:
             txt = "⚠ " + visible(ph.error)
@@ -399,7 +428,10 @@ class Vista(ventana.Pagina):
             txt = plural(n, _("patente"), _("patentes")) if n else _("sin patentes")
             if self.cfg.method in tj.FILL and self.missing_patches(ph):
                 txt += _(" · rellenando…")
-        row.status.set_text((_("✓ guardada · ") if ph.saved else "") + txt)
+        if ph.saved and ph.replaced and not ph.error:
+            row.status.set_text(_("✓ original reemplazado"))
+        else:
+            row.status.set_text((_("✓ guardada · ") if ph.saved else "") + txt)
 
     def on_row(self, _lb, row):
         if not row:
@@ -431,7 +463,7 @@ class Vista(ventana.Pagina):
     # --- cola de trabajos ------------------------------------------------------------
     def enqueue(self, ph, kind, prio=1, count=True):
         if self.pending == 0:
-            self.batch_total = self.batch_done = self.batch_saved = 0
+            self.batch_total = self.batch_done = self.batch_saved = self.batch_untouched = 0
             self.batch_started = time.monotonic()
             self.inhibitor.acquire(_("Chau Patente está procesando fotos"))
         if kind == "detect":
@@ -474,7 +506,13 @@ class Vista(ventana.Pagina):
             ph.thumb = Gdk.MemoryTexture.new(w, h, Gdk.MemoryFormat.R8G8B8, GLib.Bytes.new(data), w * 3)
         if "saved" in r:
             ph.saved, ph.error = True, None
-            self.batch_saved += 1
+            if r.get("untouched"):
+                self.batch_untouched += 1
+            else:
+                self.batch_saved += 1
+        if r.get("replaced") and ph is self.current:    # el archivo cambió: se vuelve a leer
+            self.preview = None
+            self.on_row(None, self.rows[ph])
         if kind == "tilt" and ph is self.current:
             if r.get("tilt"):
                 ph.edits.straighten = r["tilt"]
@@ -492,7 +530,11 @@ class Vista(ventana.Pagina):
                 self.refresh()
             if kind != "tilt":
                 self.update_hint()
-            if "saved" in r:
+            if r.get("untouched"):
+                self.hint(_("Esta foto no tiene cambios: el original queda como está."))
+            elif r.get("replaced"):
+                self.hint(_("Original reemplazado. El anterior está en la papelera."))
+            elif "saved" in r:
                 rel = sistema.ruta_relativa(r["saved"], os.path.dirname(ph.path))
                 self.hint(_("Guardada en {donde}", donde=r["saved"] if rel.startswith("..") else rel))
             if kind == "patch" or kind == "detect":
@@ -508,10 +550,14 @@ class Vista(ventana.Pagina):
             msg = _("Listo: {fotos} en {tiempo}.",
                     fotos=plural(self.batch_saved, _("foto guardada"), _("fotos guardadas")),
                     tiempo=duracion(time.monotonic() - self.batch_started))
+            if self.batch_untouched:
+                msg += " " + _("Sin cambios, quedaron como estaban: {n}.", n=self.batch_untouched)
             self.hint(msg)
             note = Gio.Notification.new(_("{programa} terminó", programa=self.nombre))
             note.set_body(msg)
             self.app.send_notification("lote", note)
+        elif self.batch_untouched > 1:
+            self.hint(_("Sin cambios, quedaron como estaban: {n}.", n=self.batch_untouched))
 
     def update_progress(self):
         self.progress_box.set_visible(self.pending > 0)
@@ -804,9 +850,7 @@ class Vista(ventana.Pagina):
     def on_method(self, dd, _p):
         self.cfg.method = dd.keys[dd.get_selected()]
         self.cfg.save()
-        for ph in self.photos:
-            ph.saved = False
-            self.update_row(ph)
+        self._unsave()
         if self.current:
             self.ensure_patches(self.current)
             self.refresh()
@@ -916,9 +960,40 @@ class Vista(ventana.Pagina):
             ph.saved = False
             self.update_row(ph)
 
+    def _unsave(self):
+        """Cambió cómo o dónde se guarda: hay que volver a guardar, menos lo que ya reemplazó al original."""
+        for ph in self.photos:
+            ph.saved = ph.saved and ph.replaced
+            self.update_row(ph)
+
+    def on_overwrite(self, radio):
+        self.cfg.export.overwrite = radio.get_active()
+        self.cfg.save()
+        self._update_export_sensitivity()
+        self._unsave()
+
+    def confirm_overwrite(self, n, seguir):
+        """Pregunta antes de reemplazar `n` originales y, si acepta, llama a `seguir`."""
+        detalle = _("Las fotos con cambios reemplazan a las originales, que van a la papelera.")
+        if not self.cfg.export.keep_exif:
+            detalle += "\n\n" + _("Se guardan sin los datos de cámara (fecha, modelo). Para conservarlos, activalo en "
+                                  "la pestaña «Formato».")
+        dlg = Gtk.AlertDialog(message=_("¿Sobrescribir {fotos}?", fotos=plural(n, _("foto original"), _("fotos originales"))),
+                              detail=detalle, buttons=[_("Cancelar"), _("Sobrescribir")],
+                              cancel_button=0, default_button=0)
+
+        def respuesta(d, res):
+            try:
+                if d.choose_finish(res) == 1:
+                    seguir()
+            except GLib.Error:
+                pass
+        dlg.choose(self.win, None, respuesta)
+
     def _update_dest_label(self):
         d = self.cfg.export.out_dir
-        self.dest_label.set_text(_("Todo en «{carpeta}» (se replican las subcarpetas)", carpeta=d) if d
+        self.beside_btn.set_visible(bool(d))
+        self.dest_label.set_text(_("Todo en «{carpeta}» (se replican las subcarpetas)", carpeta=visible(d)) if d
                                  else _("Subcarpeta «{carpeta}» junto a cada foto", carpeta=tj.OUT_DIRNAME))
 
     def on_pick_dest(self, _b):
@@ -965,14 +1040,18 @@ class Vista(ventana.Pagina):
             return
         self.process_folder(folder)
 
-    def process_folder(self, folder):
+    def process_folder(self, folder, confirmado=False):
         paths = tj.find_images([folder], recursive=True)
         if not paths:
             self.hint(_("No hay fotos en «{carpeta}».", carpeta=os.path.basename(folder)))
             return
+        ex = self.cfg.export
+        if ex.overwrite and not confirmado:
+            self.confirm_overwrite(len(paths), lambda: self.process_folder(folder, confirmado=True))
+            return
         # Retomar donde quedó: lo que ya tiene su versión tapada se saltea.
-        todo = [p for p in paths
-                if not os.path.exists(tj.destination(tj.Photo(p, None, folder), self.cfg.export, reserve=False))]
+        todo = [p for p in paths if tj.overwrites(ph := tj.Photo(p, None, folder), ex)
+                or not os.path.exists(tj.destination(ph, ex, reserve=False))]
         new = self.add_photos(todo, auto_save=True, root=folder)
         msg = _("Procesando {fotos} de «{carpeta}» en modo {modo}",
                 fotos=plural(len(new), _("foto"), _("fotos")), carpeta=os.path.basename(folder),
@@ -988,10 +1067,26 @@ class Vista(ventana.Pagina):
         if ph.boxes is None:
             self.hint(_("Esperá a que termine de buscar patentes en esta foto."))
             return
+        if tj.overwrites(ph, self.cfg.export) and not self.overwrite_ok:
+            def seguir():
+                self.overwrite_ok = True
+                self._save_one(ph)
+            self.confirm_overwrite(1, seguir)
+            return
+        self._save_one(ph)
+
+    def _save_one(self, ph):
         self.enqueue(ph, "save", prio=0)
         self.hint(_("Guardando…"))
 
     def on_save_all(self, _b):
+        n = sum(1 for ph in self.photos if not ph.saved and tj.overwrites(ph, self.cfg.export))
+        if n:
+            self.confirm_overwrite(n, self._save_all)
+        else:
+            self._save_all()
+
+    def _save_all(self):
         n = 0
         for ph in self.photos:
             if ph.saved:
@@ -1017,6 +1112,7 @@ def cli(args):
     if args.salida:
         ex.out_dir = os.path.abspath(args.salida)
     ex.auto_straighten = args.enderezar
+    ex.overwrite = args.sobrescribir     # nunca se hereda de lo elegido en la ventana
     defaults = ed.with_light(ed.Edits(aspect=args.proporcion, fit=args.ajuste), ed.PRESETS[args.luz])
     jobs = []
     for inp in args.inputs:
@@ -1067,6 +1163,8 @@ def main():
     ap.add_argument("--formato", choices=list(ed.FORMATS), default="JPEG")
     ap.add_argument("--calidad", type=int, help="60-100")
     ap.add_argument("--salida", help=_("carpeta de salida (por defecto: <carpeta>/{nombre})", nombre=tj.OUT_DIRNAME))
+    ap.add_argument("--sobrescribir", action="store_true",
+                    help=_("reemplazar las fotos originales, que van a la papelera"))
     args = ap.parse_args()
     if args.auto:
         if not args.inputs:

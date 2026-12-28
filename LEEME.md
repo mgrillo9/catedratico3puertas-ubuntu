@@ -67,6 +67,11 @@ salida, la segunda sale `IMG_1234 (2).jpg`. Nunca se pisa una foto con otra (`ou
 `destination` en `chaupatente/trabajo.py`). Al procesar una carpeta de nuevo se saltean las que ya
 tienen su versión tapada; lo guardado con versiones anteriores a la 0.9 queda como estaba.
 
+**Copiar o sobrescribir:** se elige en el botón de la barra para cambiar de programa, junto a los de guardar. De fábrica
+se hacen copias. Al sobrescribir (`save_over`), el original va antes a la papelera; si no se puede, no se toca. La foto
+conserva su formato, los HEIC salen como copia y las que no tienen cambios no se reescriben. Después de reemplazarla, la
+foto queda sin ediciones pendientes: ya están en el archivo. En la terminal: `--sobrescribir`.
+
 **Cómo busca patentes** (`PlateDetector.detect` en `chaupatente/core.py`): mira la foto entera, después por mitades y
 después de cerca, en pedazos. Lo que solo aparece de cerca se vuelve a mirar con lo que lo rodea y queda si el detector lo
 confirma (así no tapa carteles ni logos). Las cajas cortadas de una misma patente se juntan.

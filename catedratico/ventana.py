@@ -12,7 +12,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
-from gi.repository import Gdk, Gio, GLib, Gtk
+from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
 from . import equipo, estilo, idioma
 from .idioma import _
@@ -32,6 +32,7 @@ class Pagina(Gtk.Box):
                          hexpand=True, vexpand=True)
         self.win, self.app = win, win.get_application()
         self.header = None        # la barra de título mientras esta página está a la vista
+        self.acciones = None      # abrir, carpeta y guardar: a la derecha de la barra para cambiar de programa
         self.trabajo = None       # qué está haciendo («3 de 20»), o None si no trabaja
 
     # --- lo que implementa cada programa ---------------------------------------------
@@ -207,17 +208,17 @@ class Ventana(Gtk.ApplicationWindow):
         for i, p in enumerate(PROGRAMAS, start=1):
             contenido = Gtk.Box(spacing=7)
             contenido.append(Gtk.Image(icon_name=p.app_id, pixel_size=20))
-            contenido.append(Gtk.Label(label=p.nombre))
+            contenido.append(Gtk.Label(label=p.nombre, ellipsize=Pango.EllipsizeMode.END))   # cede lugar si falta
             ruedita = Gtk.Spinner(visible=False)
             contenido.append(ruedita)
             boton = Gtk.ToggleButton(child=contenido, css_classes=["flat", "programa"])
-            boton.ruedita, boton.ayuda = ruedita, f"{_(p.descripcion)} (Ctrl+{i})"
+            boton.ruedita, boton.ayuda = ruedita, f"{p.nombre}: {_(p.descripcion)} (Ctrl+{i})"
             boton.connect("clicked", lambda _b, clave=p.clave: self.ir(clave))
             self.botones[p.clave] = boton
             self.barra.append(boton)
         self.barra.append(Gtk.Box(hexpand=True))
-        self.barra.append(boton_equipo())
-        self.barra.append(selector_idioma(self))
+        self.ranura = Gtk.Box()          # acá van las acciones de la página que se ve
+        self.barra.append(self.ranura)
         self.actualizar_barra()
 
     def actualizar_barra(self):
@@ -262,6 +263,14 @@ class Ventana(Gtk.ApplicationWindow):
     def _vestir(self, pagina):
         """Título, ícono y barra de título de la página que se ve."""
         programa = POR_CLAVE.get(pagina.clave)
+        if programa and not getattr(pagina.header, "con_comunes", False):
+            pagina.header.pack_end(selector_idioma(self))
+            pagina.header.pack_end(boton_equipo())
+            pagina.header.con_comunes = True
+        while hijo := self.ranura.get_first_child():
+            self.ranura.remove(hijo)
+        if pagina.acciones:
+            self.ranura.append(pagina.acciones)
         self.set_titlebar(pagina.header)
         self.set_title(programa.nombre if programa else SUITE)
         self.set_icon_name(programa.app_id if programa else SUITE_ID)

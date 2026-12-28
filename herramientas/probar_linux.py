@@ -116,8 +116,64 @@ def nombres(t):
         assert r.returncode == 0 and "foto \ufffd" in r.stdout.decode(), (orden[0], r.stderr.decode()[-300:])
 
 
+def guardado(t):
+    """Copiar nunca toca el original; sobrescribir lo manda a la papelera y no aplica los cambios dos veces."""
+    def foto(nombre, recorte=None, cajas=True):
+        ruta = os.path.join(t, nombre)
+        Image.effect_noise((400, 300), 90).convert("RGB").save(ruta)
+        ph = chau.Photo(ruta, chau.ed.Edits(crop=recorte))
+        ph.boxes = [chau.core.Box(100, 100, 200, 140, 1.0)] if cajas else []
+        return ph, leer(ruta)
+
+    def leer(ruta):
+        with open(ruta, "rb") as f:
+            return f.read()
+
+    basura = os.path.join(os.environ["XDG_DATA_HOME"], "Trash", "files")
+    cfg = chau.Settings(method="blur")
+    assert not cfg.export.overwrite                      # de fábrica, copias
+    ph, antes = foto("copia.jpg")
+    for salida in (None, t):                             # t: la misma carpeta del original
+        cfg.export.out_dir = salida
+        r = chau.process("save", ph, cfg, None)
+        assert r["saved"] != ph.path and os.path.exists(r["saved"]) and leer(ph.path) == antes, salida
+
+    cfg.export.overwrite = True
+    for nombre, formato in (("a.jpg", "JPEG"), ("b.PNG", "PNG"), ("c.webp", "WEBP")):
+        ph, antes = foto(nombre, recorte=(0, 0, 0.5, 1))
+        chau.process("save", ph, cfg, None)
+        with Image.open(ph.path) as im:
+            assert im.format == formato and im.size == (200, 300), (nombre, im.format, im.size)
+        assert leer(os.path.join(basura, nombre)) == antes, nombre
+        tapada = leer(ph.path)
+        r = chau.process("save", ph, cfg, None)          # otra vez: ni se recorta ni se recomprime
+        assert r["untouched"] and leer(ph.path) == tapada, nombre
+    ph, antes = foto("sin-cambios.jpg", cajas=False)
+    assert chau.process("save", ph, cfg, None)["untouched"] and leer(ph.path) == antes
+
+    ph, antes = foto("sin-papelera.jpg")                 # si no hay papelera, no se toca nada
+    os.symlink(ph.path, os.path.join(t, "enlace.jpg"))
+    buena = sistema.a_la_papelera
+    def falla(_ruta):
+        raise OSError("sin papelera")
+    sistema.a_la_papelera = falla
+    try:
+        chau.process("save", ph, cfg, None)
+        raise AssertionError("no avisó")
+    except OSError:
+        pass
+    finally:
+        sistema.a_la_papelera = buena
+    assert leer(ph.path) == antes and not [f for f in os.listdir(t) if f.endswith(".parcial")]
+    por_enlace = chau.Photo(os.path.join(t, "enlace.jpg"), chau.ed.Edits())
+    por_enlace.boxes = ph.boxes
+    chau.process("save", por_enlace, cfg, None)
+    assert os.path.islink(por_enlace.path) and leer(ph.path) != antes
+    assert not chau.overwrites(chau.Photo("x.HEIC", None), cfg.export)
+
+
 fallas = 0
-for prueba in (recorrido, enlaces_duros, ajustes, papelera, rutas, nombres):
+for prueba in (recorrido, enlaces_duros, ajustes, papelera, rutas, nombres, guardado):
     with tempfile.TemporaryDirectory(dir=CAJA.name) as carpeta:
         try:
             prueba(carpeta)

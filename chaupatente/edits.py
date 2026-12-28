@@ -385,6 +385,7 @@ class Export:
     keep_exif: bool = False  # datos de cámara (nunca GPS)
     out_dir: str | None = None  # None = subcarpeta «tapadas» junto a cada foto
     auto_straighten: bool = False  # al procesar carpetas
+    overwrite: bool = False  # reemplazar la foto original (que va a la papelera) en vez de hacer una copia
 
 
 def scale(img, ex: Export):

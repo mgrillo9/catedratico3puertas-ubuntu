@@ -6,9 +6,10 @@ import itertools
 import json
 import os
 import queue
+import shutil
 import threading
 import time
-from dataclasses import asdict, dataclass, field, fields
+from dataclasses import asdict, dataclass, field, fields, replace
 
 import cv2
 from PIL import Image, ImageOps
@@ -103,6 +104,8 @@ class Photo:
         self.detecting = False    # un hilo la está analizando (ver process)
         self.auto_save = False
         self.saved = False
+        self.replaced = False     # el archivo original ya es la versión tapada
+        self.lock = threading.Lock()   # un trabajo por vez sobre la misma foto
         self.error = None
         self.thumb = None
 
@@ -173,16 +176,19 @@ def destination(ph, ex: ed.Export, reserve=True):
     """output_path, sin pisar lo que guardó otra foto en esta misma sesión: dos fotos de carpetas
     distintas que van a la misma carpeta de salida (una elegida a mano, o --salida) salen
     «IMG_1234.jpg» e «IMG_1234 (2).jpg». Volver a guardar la misma foto usa el mismo nombre.
+    Una copia tampoco pisa su propio original, aunque se elija como salida la carpeta donde está.
     Con reserve=False solo dice qué nombre le tocaría."""
     dest = output_path(ph, ex)
     stem, ext = os.path.splitext(dest)
     me = os.path.abspath(ph.path)
+    original = os.path.normcase(os.path.realpath(me)).casefold()
     n = 1
     with _taken_lock:
         while True:
             key = os.path.normcase(os.path.abspath(dest)).casefold()
             owner = _taken.get(key)
-            if owner is None or owner == me:
+            propio = os.path.normcase(os.path.realpath(dest)).casefold() == original
+            if not propio and (owner is None or owner == me):
                 if reserve:
                     _taken[key] = me
                 return dest
@@ -206,7 +212,24 @@ def _exif_without_gps(src):
     return ex.tobytes()
 
 
-def save_image(img, ex: ed.Export, dest, src):
+FORMATO_DE = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".webp": "WebP"}
+
+
+def overwrites(ph, ex: ed.Export):
+    """Si guardar esta foto reemplaza el original. Los HEIC no: la suite no los sabe escribir, así que
+    salen siempre como copia."""
+    return ex.overwrite and os.path.splitext(ph.path)[1].lower() in FORMATO_DE
+
+
+def save_over(img, ex: ed.Export, path):
+    """Reemplaza la foto original, en su mismo formato. El original va antes a la papelera; si no se
+    puede (un pendrive sin papelera, un archivo en uso), da error y queda como estaba."""
+    dest = os.path.realpath(path) if os.path.islink(path) else path
+    fmt = FORMATO_DE[os.path.splitext(path)[1].lower()]
+    save_image(img, replace(ex, fmt=fmt), dest, path, trash=True)
+
+
+def save_image(img, ex: ed.Export, dest, src, trash=False):
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     kw = {}
     if ex.keep_exif and ex.fmt != "PNG":
@@ -225,12 +248,16 @@ def save_image(img, ex: ed.Export, dest, src):
     else:
         img.save(tmp, "PNG", optimize=True)
     try:
+        if trash:
+            shutil.copymode(dest, tmp)
+            sistema.a_la_papelera(dest)
         os.replace(tmp, dest)  # nunca queda un archivo a medio escribir con el nombre final
-    except OSError:
-        try:
-            os.remove(tmp)
-        except OSError:
-            pass
+    except Exception:          # GLib.Error, si falla la papelera de Linux
+        if not trash or os.path.exists(dest):    # si el original ya no está, lo tapado no se borra
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
         raise
 
 
@@ -302,7 +329,22 @@ def process(kind, ph, cfg: Settings, ctx: Ctx):
         ph.detecting = False
 
 
+def _thumb(img):
+    t = ImageOps.fit(img, (64, 48))
+    return t.tobytes(), t.width, t.height
+
+
+def _nothing_to_do(img, ph, ex):
+    """La foto quedaría igual: sin patentes, sin ediciones y del mismo tamaño."""
+    return not ph.boxes and ph.edits == ed.Edits() and ed.scale(img, ex).size == img.size
+
+
 def _process(kind, ph, cfg, ctx):
+    with ph.lock:
+        return _process_locked(kind, ph, cfg, ctx)
+
+
+def _process_locked(kind, ph, cfg, ctx):
     r = {}
     img = core.load_image(ph.path).convert("RGB")
     ph.size = img.size
@@ -310,8 +352,7 @@ def _process(kind, ph, cfg, ctx):
         ph.boxes = ctx.det.detect(img)
         ph.detected = True
         r["boxes"] = True
-        t = ImageOps.fit(img, (64, 48))
-        r["thumb"] = (t.tobytes(), t.width, t.height)
+        r["thumb"] = _thumb(img)
         if cfg.export.auto_straighten and not ph.edits.straighten:
             tilt = ed.detect_tilt(img)
             if tilt:
@@ -324,9 +365,20 @@ def _process(kind, ph, cfg, ctx):
         ensure_patches(ph, img, cfg.method, ctx)
         r["patches"] = True
     if kind == "save" or (kind == "detect" and ph.auto_save):
-        dest = destination(ph, cfg.export)
-        save_image(final_image(img, ph, cfg), cfg.export, dest, ph.path)
-        r["saved"] = dest
+        ex = replace(cfg.export)     # que no cambie a mitad de camino
+        if ex.overwrite and _nothing_to_do(img, ph, ex):
+            r["saved"], r["untouched"] = ph.path, True     # reescribirla solo le haría perder calidad
+        elif overwrites(ph, ex):
+            out = final_image(img, ph, cfg)
+            save_over(out, ex, ph.path)
+            # El archivo ya trae los cambios: si quedaran anotados, volver a guardar los aplicaría dos veces.
+            ph.boxes, ph.patches, ph.edits, ph.size = [], {}, ed.Edits(), out.size
+            ph.replaced = True
+            r["saved"], r["replaced"], r["thumb"] = ph.path, True, _thumb(out)
+        else:
+            dest = destination(ph, ex)
+            save_image(final_image(img, ph, cfg), ex, dest, ph.path)
+            r["saved"] = dest
     return r
 
 

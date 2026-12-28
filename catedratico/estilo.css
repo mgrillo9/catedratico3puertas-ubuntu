@@ -56,6 +56,10 @@ windowcontrols button, windowcontrols button:hover { color: @tinta; }
 .barra-suite .programa:hover { background: alpha(white, 0.08); color: white; }
 .barra-suite .programa:checked, .barra-suite .programa:checked:hover {
     background: @rojo; color: white; font-style: italic; font-weight: 800; }
+/* Abrir, carpeta y guardar, a la derecha. La sombra de tinta no se vería sobre la barra. */
+.barra-suite .acciones button { box-shadow: none; border-color: @papel_claro; padding: 3px 10px; }
+.barra-suite .acciones button.suggested-action { border-color: @rojo; }
+.barra-suite .acciones popover button { border-color: @tinta; }
 
 /* --- botones, campos y menús --------------------------------------------------------------- */
 button, dropdown > button, menubutton > button, spinbutton > button {
