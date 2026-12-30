@@ -1,5 +1,20 @@
 Catedrático 3 Puertas: Chau Patente, Filtrando La Voiture y Late, Nola.
-El dibujo del fondo y los íconos son propios.
+Copyright (C) 2026 mgrillo9
+
+El código de la suite, el dibujo del fondo y los íconos son propios y se distribuyen bajo la
+GNU General Public License, versión 3 (GPL-3.0), SIN NINGUNA GARANTÍA. El texto completo está en
+el archivo LICENSE (en el paquete de Ubuntu, /usr/share/common-licenses/GPL-3).
+Las fotos de autos también son propias, pero la GPL no las incluye.
+
+The suite's own code, background drawing and icons are distributed under the GNU General Public
+License, version 3 (GPL-3.0), WITH ABSOLUTELY NO WARRANTY. The full text is in the LICENSE file
+(in the Ubuntu package, /usr/share/common-licenses/GPL-3).
+The car photos are the author's own work too, but they are not covered by the GPL.
+
+Código fuente / Source code: https://github.com/mgrillo9/catedratico3puertas-ubuntu
+
+Lo que sigue es de terceros y conserva su propia licencia.
+What follows belongs to third parties and keeps its own license.
 
 Modelos de IA incluidos / Bundled AI models:
 

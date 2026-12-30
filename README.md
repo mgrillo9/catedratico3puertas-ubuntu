@@ -50,7 +50,11 @@ python3 -m catedratico
 python3 herramientas/probar_linux.py             # automated tests
 ```
 
-How it works inside: [LEEME.md](LEEME.md) (in Spanish). Licenses of the bundled models and font: [LICENCIAS.txt](LICENCIAS.txt).
+How it works inside: [LEEME.md](LEEME.md) (in Spanish).
+
+## License
+
+[GPL-3.0](LICENSE): you can use, study, modify and share the suite. If you distribute your own version, you must publish its source code under the same license. The car photos aren't covered by it, and the bundled models and font keep their own licenses: [LICENCIAS.txt](LICENCIAS.txt).
 
 ---
 
@@ -106,4 +110,8 @@ python3 -m catedratico
 python3 herramientas/probar_linux.py             # pruebas automáticas
 ```
 
-Cómo está hecho por dentro: [LEEME.md](LEEME.md). Licencias de los modelos y la letra incluidos: [LICENCIAS.txt](LICENCIAS.txt).
+Cómo está hecho por dentro: [LEEME.md](LEEME.md).
+
+## Licencia
+
+[GPL-3.0](LICENSE): podés usar, estudiar, modificar y compartir la suite. Si distribuís una versión propia, tenés que publicar su código fuente con la misma licencia. No incluye las fotos de autos, y los modelos y la letra conservan sus propias licencias: [LICENCIAS.txt](LICENCIAS.txt).

@@ -214,6 +214,7 @@ def suite():
     for f in ("plates.onnx", "lama.onnx", "clip-vision.onnx", "textos.npz"):
         shutil.copy(f"{CODIGO}/modelos/{f}", OUT + "/modelos/")
     shutil.copy(CODIGO + "/LICENCIAS.txt", OUT)
+    shutil.copy(CODIGO + "/LICENSE", OUT + "/LICENSE.txt")
     for f in os.listdir(AQUI + "/plantillas"):      # fin de línea de Windows, para cmd.exe y el Bloc de notas
         with open(f"{AQUI}/plantillas/{f}", encoding="utf-8") as e, \
              open(f"{OUT}/{f}", "w", encoding="utf-8", newline="\r\n") as s:

@@ -88,7 +88,7 @@ sumar más fotos a las de `fotos/coleccion/`: `COLECCION=carpeta ./build-deb.sh`
 Las fotos se preparan con `herramientas/preparar_fotos.py` (saca patentes, caras, borrosas y datos de la cámara). El paquete lleva la «época» `1:` (`1:0.9.0`) para que apt
 lo reconozca como más nuevo que las versiones privadas, que llegaron a la 1.4.0. **No sacarla nunca.**
 
-Cada programa sigue leyendo los ajustes que tenía. Licencias de los modelos: `LICENCIAS.txt`.
+Cada programa sigue leyendo los ajustes que tenía. La suite es GPL-3.0 (`LICENSE`); licencias de los modelos y qué cubre cada una: `LICENCIAS.txt`.
 
 Probar sin instalar, desde esta carpeta: `python3 -m catedratico` (o `chaupatente`, `filtrandolavoiture`,
 `latenola`; los modelos se buscan en `modelos/`).
